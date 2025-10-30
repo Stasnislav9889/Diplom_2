@@ -1,6 +1,6 @@
-package tests;
+package tests.user;
 
-import dto.request.User;
+import dto.request.UserRequest;
 import dto.response.ResponseMessage;
 import io.qameta.allure.junit4.DisplayName;
 import org.junit.Test;
@@ -12,18 +12,18 @@ import java.util.Collection;
 
 import static constants.ExpectedResult.REQUIRED_FIELDS_ERROR_MESSAGE;
 import static constants.ExpectedResult.SUCCESS_FALSE;
-import static helper.ApiHelper.postCreateUser;
+import static helper.UserApiHelper.postCreateUser;
 import static org.junit.Assert.assertEquals;
 import static random.RandomData.getRandomUser;
 
 @RunWith(Parameterized.class)
-public class UserCreateParameterizationTests {
+public class CreateUserParameterizationTests {
 
     private String name;
     private String password;
     private String email;
 
-    public UserCreateParameterizationTests(String name, String password, String email) {
+    public CreateUserParameterizationTests(String name, String password, String email) {
         this.name = name;
         this.password = password;
         this.email = email;
@@ -31,7 +31,7 @@ public class UserCreateParameterizationTests {
 
     @Parameterized.Parameters(name = "Тест: name={0}, password={1}, email={2}")
     public static Collection<Object[]> invalidCredentialsData() {
-        User user = getRandomUser();
+        UserRequest user = getRandomUser();
         String name = user.getName();
         String password = user.getPassword();
         String email = user.getEmail();
@@ -50,11 +50,11 @@ public class UserCreateParameterizationTests {
     @Test
     @DisplayName("Проверка сообщения при передаче пустых значений")
     public void checkErrorMessageWhenCreateWithoutValues() {
-        User invalidUser = User.builder()
+        var invalidUser = UserRequest.builder()
                 .name(name)
                 .password(password)
                 .email(email).build();
-        ResponseMessage response = postCreateUser(invalidUser).then()
+        var response = postCreateUser(invalidUser).then()
                 .extract().as(ResponseMessage.class);
 
         assertEquals(SUCCESS_FALSE, response.getSuccess());

@@ -1,21 +1,17 @@
 package helper;
 
 import base.BaseApi;
-import dto.request.User;
+import dto.request.UserRequest;
 import io.qameta.allure.Step;
 import io.restassured.response.Response;
 
+import static constants.ApiUrls.*;
 import static io.restassured.RestAssured.given;
 
-public class ApiHelper extends BaseApi {
-
-    public static final String USER_REGISTER = "/auth/register";
-    public static final String USER_LOGIN = "/auth/login";
-    public static final String USER_DELETE = "/auth/user";
-
+public class UserApiHelper extends BaseApi {
 
     @Step("Создание пользователя")
-    public static Response postCreateUser(User user) {
+    public static Response postCreateUser(UserRequest user) {
         return given()
                 .spec(getBaseSpec())
                 .body(user)
@@ -25,7 +21,7 @@ public class ApiHelper extends BaseApi {
     }
 
     @Step("Получение токена при создании пользователя")
-    public static String getToken(User user) {
+    public static String getToken(UserRequest user) {
         return given()
                 .spec(getBaseSpec())
                 .body(user)
@@ -36,7 +32,7 @@ public class ApiHelper extends BaseApi {
     }
 
     @Step("Авторизация пользователя")
-    public static Response postLoginUser(User user) {
+    public static Response postLoginUser(UserRequest user) {
         return given()
                 .spec(getBaseSpec())
                 .body(user)
@@ -44,12 +40,22 @@ public class ApiHelper extends BaseApi {
                 .post(USER_LOGIN);
     }
 
+    @Step("Изменить данные пользователя")
+    public static Response patchUserData(UserRequest user, String accessToken) {
+        return given()
+                .spec(getBaseSpec())
+                .header("Authorization", accessToken)
+                .body(user)
+                .when()
+                .patch(USER_DATA);
+    }
+
     @Step("Удаление пользователя")
     public static Response deleteUser(String accessToken) {
         return given()
-                .header("Authorization", "Bearer " + accessToken)
                 .spec(getBaseSpec())
+                .header("Authorization", accessToken)
                 .when()
-                .delete(USER_DELETE);
+                .delete(USER_DATA);
     }
 }

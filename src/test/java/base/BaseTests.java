@@ -1,18 +1,19 @@
 package base;
 
-import dto.request.User;
+import dto.request.UserRequest;
 import dto.response.UserCreateResponse;
 import org.junit.After;
 import org.junit.Before;
 
-import static helper.ApiHelper.deleteUser;
-import static helper.ApiHelper.postCreateUser;
+import static helper.UserApiHelper.deleteUser;
+import static helper.UserApiHelper.postCreateUser;
+import static org.apache.http.HttpStatus.SC_ACCEPTED;
 import static org.apache.http.HttpStatus.SC_OK;
 import static random.RandomData.getRandomUser;
 
 public class BaseTests {
 
-    protected User user;
+    protected UserRequest user;
     protected UserCreateResponse userCreateResponse;
 
     @Before
@@ -33,6 +34,8 @@ public class BaseTests {
     }
 
     private void deleteUserAfterTest() {
-        deleteUser(userCreateResponse.getAccessToken()).then();
+        deleteUser(userCreateResponse.getAccessToken()).then()
+                .log().all()
+                .statusCode(SC_ACCEPTED);
     }
 }
